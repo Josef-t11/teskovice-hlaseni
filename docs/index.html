@@ -4,14 +4,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hlášení rozhlasu</title>
 <style>
- html,body{margin:0;background:#000;color:#fff;font-family:Arial,Helvetica,sans-serif}
- header{position:sticky;top:0;background:#003a80;padding:1.5vh 3vw}
- h1{margin:0;font-size:5vh}
+ html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font-family:Arial,Helvetica,sans-serif}
+ header{position:absolute;top:0;left:0;right:0;height:9vh;z-index:2;background:#003a80;padding:0 3vw;box-sizing:border-box}
+ h1{margin:0;font-size:5vh;line-height:9vh;white-space:nowrap;overflow:hidden}
+ #okno{position:absolute;top:9vh;bottom:0;left:0;right:0;overflow:hidden}
+ #pas{position:absolute;top:0;left:0;right:0}
  ol{font-size:4.6vh;line-height:1.45;padding:2vh 4vw 2vh 8vw;margin:0}
  li{margin-bottom:3vh;padding-bottom:2vh;border-bottom:2px solid #444}
- footer{font-size:2.2vh;color:#aaa;padding:2vh 3vw 40vh}
+ footer{font-size:2.2vh;color:#aaa;padding:2vh 3vw 30vh}
 </style></head><body>
-<header><h1>📢 Zprávy místního rozhlasu 7.12. - 13.12.2026 Datum: 7. 12. 2026 Zprávy místního rozhlasu 7.12. - 13.12.2026</h1></header>
+<header><h1>Zprávy místního rozhlasu 7.12. - 13.12.2026 Datum: 7. 12. 2026 Zprávy místního rozhlasu 7.12. - 13.12.2026</h1></header>
+<div id="okno"><div id="pas">
 <ol>
 <li>Ledová plocha u ZŠ a MŠ Těškovice je otevřena a může se již využívat. Dbejte prosím všichni na zdraví jak sami sebe, tak ostatních při využívání kluziště. Zároveň vás prosíme o respektování ostatních návštěvníků. Upozorňujeme, že ve večerních hodinách probíhají pravidelné úpravy ledu, po této úpravě již prosím na ledovou plochu nevstupujte. Děkujeme všem, kteří ledovou plochu připravili a pravidelně se o ní starají.</li>
 <li>Oznamujeme občanům, že v týdnu od 7. prosince do 11. prosince 2026 bude obecní pracovník pan Pavel Novák opisovat vodoměry pro podklady vyúčtování vodného za druhé pololetí roku 2026.</li>
@@ -27,15 +30,35 @@
 <li>ČEZ Distribuce a.s. vyzývá vlastníky a uživatele nemovitostí přes něž vede nadzemní elektrické vedení k pravidelnému odstraňování a oklešťování stromoví a jiných porostů ohrožující bezpečné a spolehlivé provozování zařízení distribuční soustavy. Odstraňování stromoví a jiných porostů se provádí v období vegetačního klidu, a to od 1. listopadu do 31. března 2027.</li>
 </ol>
 <footer>Zdroj: https://www.teskovice.cz/aktuality/hlaseni-rozhlasu/zpravy-mistniho-rozhlasu-712-13122026-1488cs.html</footer>
+</div></div>
 <script>
- // pomalé automatické posouvání, na konci pauza a znovu od začátku
- let y = 0;
- function step() {
-   const max = document.body.scrollHeight - innerHeight;
-   y += 1; window.scrollTo(0, y);
-   if (y >= max) { setTimeout(() => { y = 0; scrollTo(0, 0); setTimeout(step, 8000); }, 8000); }
-   else setTimeout(step, 40);
+ // Posouvání posunem obsahu (ne stránky) – funguje i v prohlížečích TV.
+ // Jen starý JavaScript (ES5), aby běžel i na starších LG/Samsung.
+ // Šipky nahoru/dolů na ovladači: ruční posun (automatika se na 20 s zastaví).
+ var y = 0, pauza = 8000, krok = 1, interval = 40, cekej = 0;
+ var okno = document.getElementById('okno'), pas = document.getElementById('pas');
+ function nastav() {
+   var t = 'translateY(' + (-y) + 'px)';
+   pas.style.webkitTransform = t; pas.style.transform = t;
  }
- setTimeout(step, 8000);
+ function maxY() { return Math.max(0, pas.offsetHeight - okno.offsetHeight); }
+ function tik() {
+   if (cekej > 0) { cekej -= interval; return; }
+   var m = maxY();
+   if (m === 0) return;
+   if (y >= m) { y = 0; nastav(); cekej = pauza; return; }
+   y = Math.min(m, y + krok); nastav();
+   if (y >= m) cekej = pauza;
+ }
+ document.onkeydown = function (e) {
+   var k = e.keyCode, d = Math.round(okno.offsetHeight * 0.3);
+   if (k === 40) y = Math.min(maxY(), y + d);
+   else if (k === 38) y = Math.max(0, y - d);
+   else return;
+   nastav(); cekej = 20000;
+   if (e.preventDefault) e.preventDefault();
+ };
+ cekej = pauza;
+ setInterval(tik, interval);
 </script>
 </body></html>
